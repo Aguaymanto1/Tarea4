@@ -1,0 +1,82 @@
+@model List<Tarea4.Models.Mascota>
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Lista de Mascotas";
+
+    var options = new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+}
+
+<div class="text-center mb-4">
+    <h1 class="display-4">Lista de Mascotas</h1>
+    <p class="lead">Explora la lista paginada de mascotas generadas dinámicamente con JavaScript y Bootstrap.</p>
+</div>
+
+<div class="container">
+    <div id="list" class="row g-3"></div>
+
+    <nav>
+        <ul class="pagination justify-content-center mt-4" id="pagination"></ul>
+    </nav>
+</div>
+
+<script>
+    const data = @Html.Raw(JsonSerializer.Serialize(Model, options));
+    let paginaActual = 1;
+    const itemsPorPagina = 10;
+
+    function mostrarLista() {
+        const contenedor = document.getElementById("list");
+        contenedor.innerHTML = "";
+
+        const inicio = (paginaActual - 1) * itemsPorPagina;
+        const fin = inicio + itemsPorPagina;
+        const itemsPagina = data.slice(inicio, fin);
+
+        itemsPagina.forEach(item => {
+            const col = document.createElement("div");
+            col.className = "col-md-6 col-lg-4";
+            col.innerHTML = `
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">${item.nombre}</h5>
+                        <p class="card-text"><strong>Raza:</strong> ${item.raza}</p>
+                        <p class="card-text"><strong>Tamaño:</strong> ${item.tamano}</p>
+                        <p class="card-text"><strong>Peso:</strong> ${item.peso}</p>
+                        <p class="card-text"><strong>Edad:</strong> ${item.edad}</p>
+                    </div>
+                </div>
+            `;
+            contenedor.appendChild(col);
+        });
+    }
+
+    function mostrarPaginacion() {
+        const contenedor = document.getElementById("pagination");
+        contenedor.innerHTML = "";
+        const totalPaginas = Math.ceil(data.length / itemsPorPagina);
+
+        for (let i = 1; i <= totalPaginas; i++) {
+            const li = document.createElement("li");
+            li.className = `page-item ${i === paginaActual ? "active" : ""}`;
+            const a = document.createElement("a");
+            a.className = "page-link";
+            a.href = "#";
+            a.textContent = i;
+            a.addEventListener("click", (e) => {
+                e.preventDefault();
+                paginaActual = i;
+                mostrarLista();
+                mostrarPaginacion();
+            });
+            li.appendChild(a);
+            contenedor.appendChild(li);
+        }
+    }
+
+    mostrarLista();
+    mostrarPaginacion();
+</script>
